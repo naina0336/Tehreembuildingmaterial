@@ -2,8 +2,12 @@
 name: Publish Products
 
 on:
-  repository_dispatch:
-    types: [publish-products]
+  workflow_dispatch:
+    inputs:
+      products_json:
+        description: "Updated products in JSON format"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -18,7 +22,7 @@ jobs:
 
       - name: Update products.js
         env:
-          PRODUCTS_JSON: ${{ toJSON(github.event.client_payload.products) }}
+          PRODUCTS_JSON: ${{ inputs.products_json }}
         run: |
           node <<'NODE'
           const fs = require("fs");
