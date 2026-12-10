@@ -1,1 +1,62 @@
-g
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Tehreem Building Material</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header"></div>
+
+  <main class="container page-section">
+    <section class="login-container">
+      <h1>Welcome Back</h1>
+      <p>Login feature is currently a demonstration.</p>
+
+      <form id="loginForm">
+        <label for="username">Email Address</label>
+        <input
+          type="email"
+          id="username"
+          placeholder="Enter your email"
+          required
+        >
+
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter your password"
+          required
+        >
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p id="loginMessage">
+        Real account login is not available on this static website.
+      </p>
+
+      <p><a href="index.html">Back to Home</a></p>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="config.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      document.getElementById("loginMessage").textContent =
+        "This is a demo page. No login details have been saved or checked.";
+    });
+  </script>
+
+</body>
+</html>
