@@ -167,7 +167,7 @@ button:hover {
   align-items: center;
   background:
     linear-gradient(rgba(10, 38, 30, 0.78), rgba(10, 38, 30, 0.78)),
-    url("images/banner.jpg") center/cover no-repeat;
+   url("Banner%20(1).jpg") center/cover no-repeat;
   color: var(--white);
 }
 
