@@ -1,1 +1,96 @@
-h
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request a Quote | Tehreem Building Material</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header"></div>
+
+  <main class="container page-section">
+    <h1>Request a Quote</h1>
+
+    <p>
+      Tell us which building materials you need.
+      Our team can respond to your enquiry.
+    </p>
+
+    <form id="quoteForm">
+
+      <label for="customerName">Your Name</label>
+      <input
+        type="text"
+        id="customerName"
+        name="customerName"
+        placeholder="Enter your name"
+        required
+      >
+
+      <label for="customerEmail">Your Email</label>
+      <input
+        type="email"
+        id="customerEmail"
+        name="customerEmail"
+        placeholder="Enter your email"
+        required
+      >
+
+      <label for="customerPhone">Phone Number</label>
+      <input
+        type="tel"
+        id="customerPhone"
+        name="customerPhone"
+        placeholder="Enter your phone number"
+      >
+
+      <label for="productCategory">Product Category</label>
+      <select id="productCategory" name="productCategory" required>
+        <option value="">Choose a category</option>
+        <option value="Steel Pipes">Steel Pipes</option>
+        <option value="Fencing Panels">Fencing Panels</option>
+        <option value="Cement Boards">Cement Boards</option>
+        <option value="Plywood">Plywood</option>
+        <option value="Scaffolding">Scaffolding</option>
+        <option value="Whitewood">Whitewood</option>
+        <option value="Wood Pallets">Wood Pallets</option>
+        <option value="Ceramic Tiles">Ceramic Tiles</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="quantity">Quantity Required</label>
+      <input
+        type="text"
+        id="quantity"
+        name="quantity"
+        placeholder="Enter quantity"
+      >
+
+      <label for="quoteMessage">Additional Details</label>
+      <textarea
+        id="quoteMessage"
+        name="quoteMessage"
+        rows="5"
+        placeholder="Tell us more about what you need"
+      ></textarea>
+
+      <button type="submit">Send Quote Request</button>
+    </form>
+
+    <p>
+      Your email app will open with your quotation request.
+      You must press Send in your email app to submit it.
+    </p>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="config.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
