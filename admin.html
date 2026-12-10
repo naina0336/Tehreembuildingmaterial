@@ -1,95 +1,226 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tehreem Building Material | Home</title>
-  <meta name="description" content="Quality building materials in Sharjah, UAE. Explore steel pipes, fencing panels, cement boards, plywood and more.">
-  <link rel="stylesheet" href="style.css">
-  <script src="config.js" defer></script>
-  <script src="products.js" defer></script>
-  <script src="header.js" defer></script>
-  <script src="footer.js" defer></script>
-  <script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Tehreem Building Material</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .admin-panel {
+            background: #ffffff;
+            color: #183b32;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .admin-panel h2 {
+            margin-top: 0;
+        }
+
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .admin-form input,
+        .admin-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .admin-form textarea {
+            min-height: 90px;
+            grid-column: 1 / -1;
+        }
+
+        .admin-form button,
+        .admin-actions button,
+        .product-actions button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .save-button,
+        .download-button {
+            background: #183b32;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #777;
+            color: white;
+        }
+
+        .delete-button {
+            background: #a83232;
+            color: white;
+        }
+
+        .edit-button {
+            background: #c5cbd0;
+            color: #183b32;
+        }
+
+        .admin-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .admin-product {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 14px;
+            background: white;
+            color: #183b32;
+        }
+
+        .admin-product img {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            background: #f2f2f2;
+            border-radius: 6px;
+        }
+
+        .product-actions,
+        .admin-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .admin-message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .preview-image {
+            width: 130px;
+            height: 100px;
+            object-fit: contain;
+            background: #eee;
+            border-radius: 6px;
+            display: block;
+        }
+
+        @media (max-width: 650px) {
+            .admin-form {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-form textarea {
+                grid-column: auto;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-  <div id="header"></div>
+    <div id="header"></div>
 
-  <main>
-    <section class="hero">
-      <div class="hero-content">
-        <p class="eyebrow">YOUR TRUSTED BUILDING MATERIAL SUPPLIER</p>
-        <h1>Build Stronger.<br>Build Better.</h1>
-        <p>
-          Quality building materials for construction,
-          industrial and commercial projects in the UAE.
-        </p>
-        <div class="hero-buttons">
-          <a href="shop.html" class="btn btn-primary">Explore Products</a>
-          <a href="quote.html" class="btn btn-outline">Request a Quote</a>
-        </div>
-      </div>
-    </section>
+    <main class="admin-container">
 
-    <section class="section">
-      <div class="section-heading">
-        <p class="eyebrow">WHAT WE OFFER</p>
-        <h2>Our Product Categories</h2>
-        <p>Explore our range of building and construction materials.</p>
-      </div>
+        <h1>Admin Dashboard</h1>
+        <p>Manage your building material products.</p>
 
-      <div class="category-grid">
-        <a href="category.html?name=Steel%20Pipes" class="category-card">
-          <img src="images/steel-pipes.jpg" alt="Steel Pipes">
-          <h3>Steel Pipes</h3>
-        </a>
+        <section class="admin-panel">
+            <h2 id="formTitle">Add New Product</h2>
 
-        <a href="category.html?name=Fencing%20Panels" class="category-card">
-          <img src="images/fencing-panels.jpg" alt="Fencing Panels">
-          <h3>Fencing Panels</h3>
-        </a>
+            <form id="productForm" class="admin-form">
 
-        <a href="category.html?name=Cement%20Boards" class="category-card">
-          <img src="images/cement-boards.jpg" alt="Cement Boards">
-          <h3>Cement Boards</h3>
-        </a>
+                <input type="text" id="productName"
+                    placeholder="Product Name" required>
 
-        <a href="category.html?name=Plywood" class="category-card">
-          <img src="images/plywood.jpg" alt="Plywood">
-          <h3>Plywood</h3>
-        </a>
-      </div>
+                <input type="text" id="productCategory"
+                    placeholder="Category" required>
 
-      <div class="center">
-        <a href="shop.html" class="btn btn-primary">View All Products</a>
-      </div>
-    </section>
+                <input type="text" id="productPrice"
+                    placeholder="Price or Contact for Price" required>
 
-    <section class="section about-preview">
-      <div>
-        <p class="eyebrow">ABOUT OUR BUSINESS</p>
-        <h2>Materials You Can Depend On</h2>
-        <p>
-          Tehreem Building Material aims to provide useful
-          building materials for construction and industrial needs.
-          We focus on quality, reliable service and customer satisfaction.
-        </p>
-        <a href="about.html" class="btn btn-primary">Learn More</a>
-      </div>
-      <div class="about-image">
-        <img src="images/banner.jpg" alt="Building materials">
-      </div>
-    </section>
+                <input type="text" id="productImage"
+                    placeholder="Image filename, e.g. steel pipe.jpg" required>
 
-    <section class="section quote-banner">
-      <h2>Planning Your Next Project?</h2>
-      <p>Tell us what materials you need and request a quotation.</p>
-      <a href="quote.html" class="btn btn-light">Request a Quote</a>
-    </section>
-  </main>
+                <textarea id="productDescription"
+                    placeholder="Product Description" required></textarea>
 
-  <div id="footer"></div>
+                <div>
+                    <p>Image preview:</p>
+                    <img id="imagePreview"
+                        class="preview-image"
+                        alt="Product preview">
+                </div>
+
+                <div class="admin-actions">
+                    <button class="save-button" type="submit">
+                        Save Product
+                    </button>
+
+                    <button class="cancel-button" type="button"
+                        id="cancelEdit" hidden>
+                        Cancel Edit
+                    </button>
+                </div>
+
+            </form>
+
+            <p id="adminMessage" class="admin-message"></p>
+        </section>
+
+        <section class="admin-panel">
+            <h2>Your Products</h2>
+            <p id="productCount"></p>
+            <div id="adminProducts" class="admin-products"></div>
+        </section>
+
+        <section class="admin-panel">
+            <h2>Publish Website Changes</h2>
+
+            <p>
+                Download your updated products.js file, then upload
+                it to your GitHub repository to publish your changes.
+            </p>
+
+            <div class="admin-actions">
+                <button class="download-button" id="downloadProducts">
+                    Download products.js
+                </button>
+
+                <button class="cancel-button" id="resetProducts">
+                    Reset Local Draft
+                </button>
+            </div>
+
+            <p id="publishMessage" class="admin-message"></p>
+        </section>
+
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="header.js"></script>
+    <script src="footer.js"></script>
+    <script src="products.js"></script>
+    <script src="admin.js"></script>
 
 </body>
 </html>
