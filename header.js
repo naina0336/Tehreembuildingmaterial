@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <div class="header-container">
 
         <a href="index.html" class="logo">
-          <img src="_Logo.png" alt="Tehreem Building Material Logo">
+         <img src="logo.png" alt="Tehreem Building Material Logo">
           <span>TEHREEM <small>BUILDING MATERIAL</small></span>
         </a>
 
