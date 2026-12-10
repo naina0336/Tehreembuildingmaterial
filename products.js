@@ -4,7 +4,7 @@ const PRODUCTS = [
     name: "Steel Pipes",
     category: "Steel Pipes",
     price: "Contact for Price",
-    image: "images/steel-pipes.jpg",
+    image: "steel pipe.jpg",
     description: "Steel pipes for building and construction projects."
   },
   {
@@ -12,7 +12,7 @@ const PRODUCTS = [
     name: "Fencing Panels",
     category: "Fencing Panels",
     price: "Contact for Price",
-    image: "images/fencing-panels.jpg",
+    image: "fancing panel.jpg",
     description: "Fencing panels for different boundary and construction needs."
   },
   {
@@ -20,7 +20,7 @@ const PRODUCTS = [
     name: "Cement Boards",
     category: "Cement Boards",
     price: "Contact for Price",
-    image: "images/cement-boards.jpg",
+    image: "Cement Board.jpg",
     description: "Cement boards for building and construction applications."
   },
   {
@@ -28,7 +28,7 @@ const PRODUCTS = [
     name: "Plywood",
     category: "Plywood",
     price: "Contact for Price",
-    image: "images/plywood.jpg",
+    image: "Plywood.jpg",
     description: "Plywood sheets for various construction and woodworking needs."
   },
   {
@@ -36,7 +36,7 @@ const PRODUCTS = [
     name: "Scaffolding",
     category: "Scaffolding",
     price: "Contact for Price",
-    image: "images/scaffolding.jpg",
+    image: "scaffolding.jpg",
     description: "Scaffolding materials for construction projects."
   },
   {
@@ -44,7 +44,7 @@ const PRODUCTS = [
     name: "Whitewood",
     category: "Whitewood",
     price: "Contact for Price",
-    image: "images/whitewood.jpg",
+    image: "Plywood.jpg",
     description: "Whitewood materials for building and woodworking."
   },
   {
@@ -52,7 +52,7 @@ const PRODUCTS = [
     name: "Wood Pallets",
     category: "Wood Pallets",
     price: "Contact for Price",
-    image: "images/wood-pallets.jpg",
+    image: "scaffolding.jpg",
     description: "Wood pallets for storage and transportation needs."
   },
   {
@@ -60,7 +60,7 @@ const PRODUCTS = [
     name: "Ceramic Tiles",
     category: "Ceramic Tiles",
     price: "Contact for Price",
-    image: "images/ceramic-tiles.jpg",
+    image: "ceramic tiles.jpg",
     description: "Ceramic tiles for building and finishing projects."
   }
 ];
