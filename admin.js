@@ -1,34 +1,48 @@
 
 const STORAGE_KEY = "tehreemBuildingMaterialDraft";
 
-let products = JSON.parse(
-    localStorage.getItem(STORAGE_KEY) || "null"
-);
+// Load saved products or use the original products.js file.
+let products;
 
-if (!Array.isArray(products)) {
+try {
+    const savedProducts = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "null"
+    );
+
+    products = Array.isArray(savedProducts)
+        ? savedProducts
+        : PRODUCTS.map(product => ({ ...product }));
+} catch (error) {
     products = PRODUCTS.map(product => ({ ...product }));
 }
 
 let editingId = null;
 
+// Get HTML elements.
 const form = document.getElementById("productForm");
 const nameInput = document.getElementById("productName");
 const categoryInput = document.getElementById("productCategory");
 const priceInput = document.getElementById("productPrice");
 const imageInput = document.getElementById("productImage");
 const descriptionInput = document.getElementById("productDescription");
+
 const imagePreview = document.getElementById("imagePreview");
 const productsContainer = document.getElementById("adminProducts");
 const message = document.getElementById("adminMessage");
 
+const copyButton = document.getElementById("copyProductsJson");
+
+// Save products in the browser.
 function saveDraft() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
 }
 
+// Show a message.
 function showMessage(text) {
     message.textContent = text;
 }
 
+// Update image preview.
 function updatePreview() {
     const filename = imageInput.value.trim();
 
@@ -43,6 +57,7 @@ function updatePreview() {
 
 imageInput.addEventListener("input", updatePreview);
 
+// Display all products.
 function renderProducts() {
     productsContainer.innerHTML = "";
 
@@ -79,30 +94,48 @@ function renderProducts() {
         const editButton = document.createElement("button");
         editButton.className = "edit-button";
         editButton.textContent = "Edit";
-        editButton.addEventListener("click", () => editProduct(product.id));
+
+        editButton.addEventListener("click", function () {
+            editProduct(product.id);
+        });
 
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-button";
         deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () => deleteProduct(product.id));
+
+        deleteButton.addEventListener("click", function () {
+            deleteProduct(product.id);
+        });
 
         actions.append(editButton, deleteButton);
-        card.append(image, title, category, price, description, actions);
+
+        card.append(
+            image,
+            title,
+            category,
+            price,
+            description,
+            actions
+        );
 
         productsContainer.appendChild(card);
     });
 }
 
+// Clear the product form.
 function resetForm() {
     form.reset();
     editingId = null;
 
-    document.getElementById("formTitle").textContent = "Add New Product";
+    document.getElementById("formTitle").textContent =
+        "Add New Product";
+
     document.getElementById("cancelEdit").hidden = true;
 
     imagePreview.removeAttribute("src");
 }
 
+// Add or update a product.
 form.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -118,7 +151,9 @@ form.addEventListener("submit", function (event) {
     }
 
     if (editingId) {
-        const product = products.find(item => item.id === editingId);
+        const product = products.find(
+            item => item.id === editingId
+        );
 
         if (product) {
             product.name = name;
@@ -129,6 +164,7 @@ form.addEventListener("submit", function (event) {
         }
 
         showMessage("Product updated in your local draft.");
+
     } else {
         const id = name.toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
@@ -151,6 +187,7 @@ form.addEventListener("submit", function (event) {
     resetForm();
 });
 
+// Edit a product.
 function editProduct(id) {
     const product = products.find(item => item.id === id);
 
@@ -164,20 +201,30 @@ function editProduct(id) {
     imageInput.value = product.image;
     descriptionInput.value = product.description;
 
-    document.getElementById("formTitle").textContent = "Edit Product";
+    document.getElementById("formTitle").textContent =
+        "Edit Product";
+
     document.getElementById("cancelEdit").hidden = false;
 
     updatePreview();
+
     showMessage("Editing " + product.name);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
 
+// Delete a product.
 function deleteProduct(id) {
     const product = products.find(item => item.id === id);
 
     if (!product) return;
 
-    if (!confirm("Delete " + product.name + " from your local draft?")) {
+    if (!confirm(
+        "Delete " + product.name + " from your local draft?"
+    )) {
         return;
     }
 
@@ -189,47 +236,93 @@ function deleteProduct(id) {
 
     saveDraft();
     renderProducts();
+
     showMessage("Product deleted from your local draft.");
 }
 
-document.getElementById("cancelEdit").addEventListener("click", resetForm);
+// Cancel editing.
+document.getElementById("cancelEdit")
+    .addEventListener("click", resetForm);
 
-document.getElementById("downloadProducts").addEventListener("click", function () {
-    const fileContent =
-        "const PRODUCTS = " +
-        JSON.stringify(products, null, 2) +
-        ";\n";
+// Download products.js.
+document.getElementById("downloadProducts")
+    .addEventListener("click", function () {
 
-    const blob = new Blob([fileContent], {
-        type: "text/javascript"
+        const fileContent =
+            "const PRODUCTS = " +
+            JSON.stringify(products, null, 2) +
+            ";\n";
+
+        const blob = new Blob([fileContent], {
+            type: "text/javascript"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "products.js";
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        document.getElementById("publishMessage").textContent =
+            "Your products.js file is ready to upload to GitHub.";
     });
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+// Copy product information for GitHub Actions.
+if (copyButton) {
+    copyButton.addEventListener("click", async function () {
+        const productsJson = JSON.stringify(products, null, 2);
 
-    link.href = url;
-    link.download = "products.js";
-    link.click();
+        const publishMessage =
+            document.getElementById("publishMessage");
 
-    URL.revokeObjectURL(url);
+        try {
+            await navigator.clipboard.writeText(productsJson);
 
-    document.getElementById("publishMessage").textContent =
-        "Your products.js file has been generated. Upload it to GitHub to publish.";
-});
+            publishMessage.textContent =
+                "Products JSON copied! Paste it into GitHub Actions.";
 
-document.getElementById("resetProducts").addEventListener("click", function () {
-    if (!confirm("Discard your local draft and reload products from the current products.js file?")) {
-        return;
-    }
+        } catch (error) {
+            const textArea = document.createElement("textarea");
 
-    localStorage.removeItem(STORAGE_KEY);
-    products = PRODUCTS.map(product => ({ ...product }));
+            textArea.value = productsJson;
 
-    resetForm();
-    renderProducts();
+            document.body.appendChild(textArea);
+            textArea.select();
 
-    document.getElementById("publishMessage").textContent =
-        "Your local draft has been reset.";
-});
+            const copied = document.execCommand("copy");
 
+            textArea.remove();
+
+            publishMessage.textContent = copied
+                ? "Products JSON copied! Paste it into GitHub Actions."
+                : "Copy failed. Please try again.";
+        }
+    });
+}
+
+// Reset local draft.
+document.getElementById("resetProducts")
+    .addEventListener("click", function () {
+
+        if (!confirm(
+            "Discard your local draft and reload products from products.js?"
+        )) {
+            return;
+        }
+
+        localStorage.removeItem(STORAGE_KEY);
+
+        products = PRODUCTS.map(product => ({ ...product }));
+
+        resetForm();
+        renderProducts();
+
+        document.getElementById("publishMessage").textContent =
+            "Your local draft has been reset.";
+    });
+
+// Display products when the page opens.
 renderProducts();
