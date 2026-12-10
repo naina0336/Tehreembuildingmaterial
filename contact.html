@@ -1,1 +1,97 @@
-h
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | Tehreem Building Material</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header"></div>
+
+  <main class="container">
+    <section class="page-section">
+      <h1>Contact Us</h1>
+      <p>Have a question about our building materials? Contact our team.</p>
+
+      <div class="contact-details">
+        <h2>Our Business</h2>
+        <p><strong>Business:</strong> Tehreem Building Material</p>
+        <p><strong>Address:</strong> Al Sajaa Industrial Area, Sharjah, UAE</p>
+        <p><strong>Phone:</strong> <span id="contactPhone">Please contact us</span></p>
+        <p><strong>Email:</strong> <span id="contactEmail">Please contact us</span></p>
+
+        <p>
+          <a id="contactWhatsApp" href="#" target="_blank" rel="noopener">
+            Contact us on WhatsApp
+          </a>
+        </p>
+      </div>
+
+      <h2>Send Us a Message</h2>
+
+      <form id="contactForm">
+        <label for="name">Your Name</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="email">Your Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" required>
+
+        <label for="message">Your Message</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+
+        <button type="submit">Send Message</button>
+      </form>
+
+      <p id="contactNotice">
+        When you submit this form, your email app will open with your message.
+        You will still need to send the email.
+      </p>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="config.js"></script>
+  <script src="header.js"></script>
+  <script src="footer.js"></script>
+
+  <script>
+    const phone = SITE_CONFIG.phone;
+    const email = SITE_CONFIG.email;
+    const whatsapp = SITE_CONFIG.whatsapp;
+
+    document.getElementById("contactPhone").textContent = phone;
+    document.getElementById("contactEmail").textContent = email;
+
+    const whatsappLink = document.getElementById("contactWhatsApp");
+    whatsappLink.href = "https://wa.me/" + whatsapp;
+
+    document.getElementById("contactForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const senderEmail = document.getElementById("email").value;
+      const subject = document.getElementById("subject").value;
+      const message = document.getElementById("message").value;
+
+      const body =
+        "Name: " + name + "\n" +
+        "Email: " + senderEmail + "\n\n" +
+        "Message:\n" + message;
+
+      const mailtoLink =
+        "mailto:" + email +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+      window.location.href = mailtoLink;
+    });
+  </script>
+
+</body>
+</html>
