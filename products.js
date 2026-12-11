@@ -11,16 +11,16 @@ const PRODUCTS = [
     "id": "fencing-panels-1",
     "name": "Fencing Panels",
     "category": "Fencing Panels",
-    "price": "Contact for Price",
-    "image": "fancing panel.jpg",
+    "price": "10000",
+    "image": "fencing-panels-1796971073263.jpg",
     "description": "Fencing panels for different boundary and construction needs."
   },
   {
     "id": "cement-boards-1",
     "name": "Cement Boards",
     "category": "Cement Boards",
-    "price": "Contact for Price",
-    "image": "Cement Board.jpg",
+    "price": "2000",
+    "image": "cement-boards-1796971097426.jpg",
     "description": "Cement boards for building and construction applications."
   },
   {
