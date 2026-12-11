@@ -62,5 +62,13 @@ const PRODUCTS = [
     "price": "Contact for Price",
     "image": "ceramic tiles.jpg",
     "description": "Ceramic tiles for building and finishing projects."
+  },
+  {
+    "id": "product-1796971031282",
+    "image": "tiles-1796971031282.png",
+    "name": "tiles",
+    "category": "tiles",
+    "price": "1000",
+    "description": "beautiful tiles for sale"
   }
 ];
