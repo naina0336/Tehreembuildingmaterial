@@ -27,40 +27,40 @@ const PRODUCTS = [
     "id": "plywood-1",
     "name": "Plywood",
     "category": "Plywood",
-    "price": "Contact for Price",
-    "image": "Plywood.jpg",
+    "price": "9000",
+    "image": "plywood-1796971335331.jpg",
     "description": "Plywood sheets for various construction and woodworking needs."
   },
   {
     "id": "scaffolding-1",
     "name": "Scaffolding",
     "category": "Scaffolding",
-    "price": "Contact for Price",
-    "image": "scaffolding.jpg",
+    "price": "10000",
+    "image": "scaffolding-1796971355682.jpg",
     "description": "Scaffolding materials for construction projects."
   },
   {
     "id": "whitewood-1",
     "name": "Whitewood",
     "category": "Whitewood",
-    "price": "Contact for Price",
-    "image": "Plywood.jpg",
+    "price": "4000",
+    "image": "whitewood-1796971374999.jpg",
     "description": "Whitewood materials for building and woodworking."
   },
   {
     "id": "wood-pallets-1",
     "name": "Wood Pallets",
     "category": "Wood Pallets",
-    "price": "Contact for Price",
-    "image": "scaffolding.jpg",
+    "price": "2000",
+    "image": "wood-pallets-1796971395114.jpg",
     "description": "Wood pallets for storage and transportation needs."
   },
   {
     "id": "ceramic-tiles-1",
     "name": "Ceramic Tiles",
     "category": "Ceramic Tiles",
-    "price": "Contact for Price",
-    "image": "ceramic tiles.jpg",
+    "price": "2500",
+    "image": "ceramic-tiles-1796971439257.jpg",
     "description": "Ceramic tiles for building and finishing projects."
   },
   {
