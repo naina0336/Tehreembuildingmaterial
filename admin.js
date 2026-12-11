@@ -12,12 +12,14 @@ let pendingImages = {};
 
 const $ = id => document.getElementById(id);
 
+// Show messages
 function showMessage(id, message, isError = false) {
   const element = $(id);
   element.textContent = message;
   element.style.color = isError ? "#b3261e" : "#17633e";
 }
 
+// GitHub API request
 async function githubRequest(url, options = {}) {
   const response = await fetch(url, {
     ...options,
@@ -32,78 +34,105 @@ async function githubRequest(url, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.message || `GitHub error: ${response.status}`);
+    const error = new Error(
+      data.message || `GitHub error: ${response.status}`
+    );
+    error.status = response.status;
+    throw error;
   }
 
   return data;
 }
 
+// Decode GitHub file
 function decodeBase64(text) {
-  const binary = atob(text.replace(/\n/g, ""));
+  const binary = atob(text.replace(/\s/g, ""));
   const bytes = Uint8Array.from(
     binary,
     character => character.charCodeAt(0)
   );
+
   return new TextDecoder().decode(bytes);
 }
 
+// Encode text for GitHub
 function encodeBase64(text) {
   const bytes = new TextEncoder().encode(text);
   let binary = "";
-  bytes.forEach(byte => binary += String.fromCharCode(byte));
+
+  bytes.forEach(byte => {
+    binary += String.fromCharCode(byte);
+  });
+
   return btoa(binary);
 }
 
+// Get a file from GitHub
 async function getFile(path) {
   try {
     return await githubRequest(
       `${API}/contents/${path}?ref=${encodeURIComponent(branch)}`
     );
   } catch (error) {
-    if (error.message.includes("404")) return null;
+    if (error.status === 404) {
+      return null;
+    }
+
     throw error;
   }
 }
 
-/* Read products.js correctly */
+// Read products.js
 async function loadProducts() {
   const file = await getFile("products.js");
 
   if (!file) {
-    throw new Error("Could not find products.js.");
+    throw new Error("Could not find products.js in your repository.");
   }
 
   const source = decodeBase64(file.content);
 
-  const match = source.match(
-    /const\s+PRODUCTS\s*=\s*([\s\S]*?)\s*;?\s*$/
-  );
+  // Find the PRODUCTS array
+  const start = source.indexOf("[");
+  const end = source.lastIndexOf("]");
 
-  if (!match) {
-    throw new Error("Could not read the PRODUCTS list.");
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error("Could not find the products list.");
   }
 
-  const jsonText = match[1].replace(
-    /([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,
-    '$1"$2":'
-  );
+  const arrayText = source.slice(start, end + 1);
 
-  products = JSON.parse(jsonText);
+  // Convert JavaScript object keys into JSON property names
+  const normalized = arrayText
+    .replace(
+      /([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g,
+      '$1"$2":'
+    )
+    .replace(/,\s*([}\]])/g, "$1");
+
+  try {
+    products = JSON.parse(normalized);
+  } catch (error) {
+    throw new Error(
+      "Could not read products.js. Please check its product data."
+    );
+  }
 
   if (!Array.isArray(products)) {
-    throw new Error("Invalid products list.");
+    throw new Error("Your products list is not valid.");
   }
 
   renderProducts();
 }
 
+// Save a file to GitHub
 async function writeFile(path, content, message, isBase64 = false) {
   const existing = await getFile(path);
 
   const body = {
-    message,
+    message: message,
     content: isBase64 ? content : encodeBase64(content),
-    branch
+    branch: branch
   };
 
   if (existing && existing.sha) {
@@ -112,12 +141,14 @@ async function writeFile(path, content, message, isBase64 = false) {
 
   return githubRequest(`${API}/contents/${path}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json"
+    },
     body: JSON.stringify(body)
   });
 }
 
-/* Login with your GitHub token */
+// Login
 async function login(event) {
   event.preventDefault();
 
@@ -125,18 +156,20 @@ async function login(event) {
 
   if (!token) return;
 
+  $("githubToken").value = "";
   $("loginButton").disabled = true;
+
   showMessage("loginMessage", "Checking your token...");
 
   githubToken = token;
 
   try {
     const repoInfo = await githubRequest(API);
+
     branch = repoInfo.default_branch || "main";
 
     await loadProducts();
 
-    $("githubToken").value = "";
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
 
@@ -149,6 +182,7 @@ async function login(event) {
   }
 }
 
+// Protect text displayed in HTML
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -159,19 +193,21 @@ function escapeHTML(value) {
   })[character]);
 }
 
-/* Display products */
+// Display products
 function renderProducts() {
-  $("productCount").textContent = `Products: ${products.length}`;
+  $("productCount").textContent =
+    `Products: ${products.length}`;
 
   const container = $("adminProducts");
 
-  if (!products.length) {
+  if (products.length === 0) {
     container.textContent = "No products added yet.";
     return;
   }
 
   container.innerHTML = products.map(product => `
     <div class="product">
+
       <img
         src="images/${encodeURIComponent(product.image || "")}"
         alt="${escapeHTML(product.name)}"
@@ -189,32 +225,39 @@ function renderProducts() {
           Edit
         </button>
 
-        <button type="button" class="danger"
-          data-delete="${escapeHTML(product.id)}">
+        <button
+          type="button"
+          class="danger"
+          data-delete="${escapeHTML(product.id)}"
+        >
           Delete
         </button>
       </div>
+
     </div>
   `).join("");
 }
 
-/* Reset product form */
+// Reset form
 function resetForm() {
   $("productForm").reset();
+
   $("productPrice").value = "Contact for Price";
   $("formTitle").textContent = "Add New Product";
   $("saveProductButton").textContent = "Add Product";
+
   $("cancelEditButton").classList.add("hidden");
   $("imagePreview").style.display = "none";
   $("currentImage").textContent = "";
 
-  editingId = null;
   selectedImageFile = null;
+  editingId = null;
 }
 
-/* Edit a product */
+// Edit product
 function editProduct(id) {
   const product = products.find(item => item.id === id);
+
   if (!product) return;
 
   editingId = id;
@@ -227,6 +270,7 @@ function editProduct(id) {
 
   $("formTitle").textContent = "Edit Product";
   $("saveProductButton").textContent = "Save Changes";
+
   $("cancelEditButton").classList.remove("hidden");
 
   $("currentImage").textContent =
@@ -235,10 +279,13 @@ function editProduct(id) {
   $("imagePreview").style.display = "none";
   $("productImageFile").value = "";
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-/* Add or save a product */
+// Add or update product
 function saveProduct(event) {
   event.preventDefault();
 
@@ -248,7 +295,11 @@ function saveProduct(event) {
   const description = $("productDescription").value.trim();
 
   if (!name || !category || !price || !description) {
-    showMessage("formMessage", "Please fill in all product details.", true);
+    showMessage(
+      "formMessage",
+      "Please fill in all product details.",
+      true
+    );
     return;
   }
 
@@ -257,17 +308,26 @@ function saveProduct(event) {
   if (editingId) {
     product = products.find(item => item.id === editingId);
   } else {
-    product = { id: `product-${Date.now()}` };
+    product = {
+      id: `product-${Date.now()}`
+    };
+
     products.push(product);
   }
 
   if (selectedImageFile) {
-    const extension = selectedImageFile.name.split(".").pop().toLowerCase();
+    const extension = selectedImageFile.name
+      .split(".")
+      .pop()
+      .toLowerCase();
+
     const safeName = name.toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
 
-    product.image = `${safeName}-${Date.now()}.${extension}`;
+    product.image =
+      `${safeName}-${Date.now()}.${extension}`;
+
     pendingImages[product.id] = selectedImageFile;
   }
 
@@ -281,11 +341,11 @@ function saveProduct(event) {
 
   showMessage(
     "formMessage",
-    "Product saved in the dashboard. Click Publish Website to publish it."
+    "Product saved! Click Publish Website to publish it."
   );
 }
 
-/* Convert an image to Base64 */
+// Convert picture into Base64
 function readFileAsBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -294,20 +354,24 @@ function readFileAsBase64(file) {
       resolve(String(reader.result).split(",")[1]);
     };
 
-    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.onerror = () => {
+      reject(new Error("Could not read the picture."));
+    };
+
     reader.readAsDataURL(file);
   });
 }
 
-/* Upload new product pictures */
+// Upload product pictures
 async function uploadPendingImages() {
   for (const product of products) {
     const file = pendingImages[product.id];
+
     if (!file) continue;
 
     if (file.size > 5 * 1024 * 1024) {
       throw new Error(
-        `${file.name} is too large. Please use an image under 5 MB.`
+        `${file.name} is too large. Please use a picture under 5 MB.`
       );
     }
 
@@ -324,23 +388,33 @@ async function uploadPendingImages() {
   }
 }
 
-/* Publish products and pictures to GitHub */
+// Publish website
 async function publishWebsite() {
   if (!githubToken) {
-    showMessage("publishMessage", "Please log in again.", true);
+    showMessage(
+      "publishMessage",
+      "Please log in again.",
+      true
+    );
     return;
   }
 
   const button = $("publishButton");
+
   button.disabled = true;
 
-  showMessage("publishMessage", "Publishing products and pictures...");
+  showMessage(
+    "publishMessage",
+    "Publishing your products and pictures..."
+  );
 
   try {
     await uploadPendingImages();
 
     const source =
-      "const PRODUCTS = " + JSON.stringify(products, null, 2) + ";\n";
+      "const PRODUCTS = " +
+      JSON.stringify(products, null, 2) +
+      ";\n";
 
     await writeFile(
       "products.js",
@@ -350,16 +424,21 @@ async function publishWebsite() {
 
     showMessage(
       "publishMessage",
-      "Published successfully! Your live website may take a few minutes to update."
+      "Published successfully! Your website may take a few minutes to update."
     );
+
   } catch (error) {
-    showMessage("publishMessage", error.message, true);
+    showMessage(
+      "publishMessage",
+      error.message,
+      true
+    );
   } finally {
     button.disabled = false;
   }
 }
 
-/* Log out */
+// Logout
 function logout() {
   githubToken = "";
   products = [];
@@ -372,19 +451,25 @@ function logout() {
   $("githubToken").value = "";
 
   resetForm();
+
   showMessage("loginMessage", "You have logged out.");
 }
 
-/* Connect dashboard buttons */
+// Connect buttons
 $("loginForm").addEventListener("submit", login);
+
 $("productForm").addEventListener("submit", saveProduct);
+
 $("cancelEditButton").addEventListener("click", resetForm);
+
 $("publishButton").addEventListener("click", publishWebsite);
+
 $("logoutButton").addEventListener("click", logout);
 
-/* Image preview */
+// Picture preview
 $("productImageFile").addEventListener("change", event => {
   const file = event.target.files[0];
+
   selectedImageFile = file || null;
 
   if (!file) {
@@ -395,7 +480,13 @@ $("productImageFile").addEventListener("change", event => {
   if (!file.type.startsWith("image/")) {
     selectedImageFile = null;
     event.target.value = "";
-    showMessage("formMessage", "Please select an image file.", true);
+
+    showMessage(
+      "formMessage",
+      "Please select a picture file.",
+      true
+    );
+
     return;
   }
 
@@ -403,7 +494,7 @@ $("productImageFile").addEventListener("change", event => {
   $("imagePreview").style.display = "block";
 });
 
-/* Edit and delete buttons */
+// Edit and delete product buttons
 $("adminProducts").addEventListener("click", event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
@@ -414,19 +505,21 @@ $("adminProducts").addEventListener("click", event => {
 
   if (deleteButton) {
     const id = deleteButton.dataset.delete;
+
     const product = products.find(item => item.id === id);
 
     if (!product) return;
 
     if (confirm(`Delete ${product.name}?`)) {
       products = products.filter(item => item.id !== id);
+
       delete pendingImages[id];
 
       renderProducts();
 
       showMessage(
         "formMessage",
-        "Product removed from the dashboard. Publish to apply the change."
+        "Product deleted from the dashboard. Publish to apply the change."
       );
     }
   }
