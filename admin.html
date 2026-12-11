@@ -2,228 +2,196 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | Tehreem Building Material</title>
-    <link rel="stylesheet" href="style.css">
-
-    <style>
-        .admin-container {
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-
-        .admin-panel {
-            background: #ffffff;
-            color: #183b32;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-        }
-
-        .admin-panel h2 {
-            margin-top: 0;
-        }
-
-        .admin-form {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-        }
-
-        .admin-form input,
-        .admin-form textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #bbb;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font: inherit;
-        }
-
-        .admin-form textarea {
-            min-height: 90px;
-            grid-column: 1 / -1;
-        }
-
-        .admin-form button,
-        .admin-actions button,
-        .product-actions button {
-            padding: 11px 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .save-button,
-        .download-button {
-            background: #183b32;
-            color: white;
-        }
-
-        .cancel-button {
-            background: #777;
-            color: white;
-        }
-
-        .delete-button {
-            background: #a83232;
-            color: white;
-        }
-
-        .edit-button {
-            background: #c5cbd0;
-            color: #183b32;
-        }
-
-        .admin-products {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-        }
-
-        .admin-product {
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 14px;
-            background: white;
-            color: #183b32;
-        }
-
-        .admin-product img {
-            width: 100%;
-            height: 150px;
-            object-fit: contain;
-            background: #f2f2f2;
-            border-radius: 6px;
-        }
-
-        .product-actions,
-        .admin-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .admin-message {
-            margin-top: 15px;
-            font-weight: bold;
-        }
-
-        .preview-image {
-            width: 130px;
-            height: 100px;
-            object-fit: contain;
-            background: #eee;
-            border-radius: 6px;
-            display: block;
-        }
-
-        @media (max-width: 650px) {
-            .admin-form {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-form textarea {
-                grid-column: auto;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Tehreem Building Material</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f5f4;
+      color: #183b30;
+    }
+    header {
+      background: #123b2e;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; }
+    .container {
+      width: min(950px, 92%);
+      margin: 28px auto;
+    }
+    .panel {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 14px #0000000c;
+    }
+    h2 { margin-top: 0; }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 15px;
+      border: 1px solid #ccd5d0;
+      border-radius: 7px;
+      font: inherit;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 17px;
+      background: #174b38;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 4px;
+    }
+    button:hover { background: #24694e; }
+    button.secondary { background: #68756e; }
+    button.danger { background: #a73535; }
+    .hidden { display: none !important; }
+    .message { margin-top: 12px; font-weight: bold; }
+    .product {
+      border: 1px solid #dce4df;
+      border-radius: 9px;
+      padding: 14px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .product img {
+      width: 85px;
+      height: 75px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #eee;
+    }
+    .product-info { flex: 1; min-width: 150px; }
+    .product-info h3 { margin: 0 0 6px; }
+    .product-info p { margin: 4px 0; color: #58665e; }
+    .actions { display: flex; flex-wrap: wrap; }
+    .small-note { color: #65736b; font-size: 13px; line-height: 1.5; }
+    #imagePreview {
+      max-width: 150px;
+      max-height: 120px;
+      display: none;
+      margin: 5px 0 15px;
+      border-radius: 8px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #68756e;
+    }
+  </style>
 </head>
-
 <body>
 
-    <div id="header"></div>
+<header>
+  <h1>Tehreem Building Material</h1>
+  <p>Admin Dashboard</p>
+</header>
 
-    <main class="admin-container">
+<main class="container">
 
-        <h1>Admin Dashboard</h1>
-        <p>Manage your building material products.</p>
+  <section class="panel" id="loginPanel">
+    <h2>Admin Login</h2>
+    <p>Enter your GitHub token to open your dashboard.</p>
+    <form id="loginForm">
+      <label for="githubToken">GitHub Token</label>
+      <input
+        type="password"
+        id="githubToken"
+        placeholder="Enter your GitHub token"
+        autocomplete="off"
+        required
+      >
+      <button type="submit" id="loginButton">Open Dashboard</button>
+    </form>
+    <p class="small-note">
+      Your token is not saved in browser storage. You will need to enter it
+      again when you reload this page.
+    </p>
+    <p class="message" id="loginMessage" role="status"></p>
+  </section>
 
-        <section class="admin-panel">
-            <h2 id="formTitle">Add New Product</h2>
+  <section id="dashboard" class="hidden">
 
-            <form id="productForm" class="admin-form">
+    <div class="panel">
+      <div class="top-row">
+        <div>
+          <h2>Welcome to Your Dashboard</h2>
+          <p id="productCount">Products: 0</p>
+        </div>
+        <button class="secondary" id="logoutButton">Log Out</button>
+      </div>
+      <p class="small-note">
+        Changes are published to your GitHub website when you click
+        Publish Website.
+      </p>
+    </div>
 
-                <input type="text" id="productName"
-                    placeholder="Product Name" required>
+    <section class="panel">
+      <h2 id="formTitle">Add New Product</h2>
 
-                <input type="text" id="productCategory"
-                    placeholder="Category" required>
+      <form id="productForm">
+        <label for="productName">Product Name</label>
+        <input id="productName" required placeholder="Example: Steel Pipes">
 
-                <input type="text" id="productPrice"
-                    placeholder="Price or Contact for Price" required>
+        <label for="productCategory">Category</label>
+        <input id="productCategory" required placeholder="Example: Steel Pipes">
 
-                <input type="text" id="productImage"
-                    placeholder="Image filename, e.g. steel pipe.jpg" required>
+        <label for="productPrice">Price</label>
+        <input id="productPrice" required value="Contact for Price">
 
-                <textarea id="productDescription"
-                    placeholder="Product Description" required></textarea>
+        <label for="productImageFile">Upload Product Picture</label>
+        <input id="productImageFile" type="file" accept="image/*">
+        <img id="imagePreview" alt="Selected product picture">
+        <p class="small-note" id="currentImage"></p>
 
-                <div>
-                    <p>Image preview:</p>
-                    <img id="imagePreview"
-                        class="preview-image"
-                        alt="Product preview">
-                </div>
+        <label for="productDescription">Description</label>
+        <textarea id="productDescription" required
+          placeholder="Write a short product description"></textarea>
 
-                <div class="admin-actions">
-                    <button class="save-button" type="submit">
-                        Save Product
-                    </button>
+        <button type="submit" id="saveProductButton">Add Product</button>
+        <button type="button" class="secondary hidden" id="cancelEditButton">
+          Cancel Edit
+        </button>
+      </form>
+      <p class="message" id="formMessage" role="status"></p>
+    </section>
 
-                    <button class="cancel-button" type="button"
-                        id="cancelEdit" hidden>
-                        Cancel Edit
-                    </button>
-                </div>
+    <section class="panel">
+      <h2>Your Products</h2>
+      <div id="adminProducts"></div>
+    </section>
 
-            </form>
+    <section class="panel">
+      <h2>Publish Your Website</h2>
+      <p>When your product changes are ready, click below.</p>
+      <button id="publishButton">Publish Website</button>
+      <p class="message" id="publishMessage" role="status"></p>
+    </section>
 
-            <p id="adminMessage" class="admin-message"></p>
-        </section>
+  </section>
+</main>
 
-        <section class="admin-panel">
-            <h2>Your Products</h2>
-            <p id="productCount"></p>
-            <div id="adminProducts" class="admin-products"></div>
-        </section>
+<footer>Tehreem Building Material</footer>
 
-        <section class="admin-panel">
-            <h2>Publish Website Changes</h2>
-
-            <p>
-                Download your updated products.js file, then upload
-                it to your GitHub repository to publish your changes.
-            </p>
-
-            <div class="admin-actions">
-                <button class="download-button" id="downloadProducts">
-                    Download products.js
-                </button>
-                <button class="download-button" id="copyProductsJson" type="button">
-    Copy Products JSON
-</button>
-
-                <button class="cancel-button" id="resetProducts">
-                    Reset Local Draft
-                </button>
-            </div>
-
-            <p id="publishMessage" class="admin-message"></p>
-        </section>
-
-    </main>
-
-    <div id="footer"></div>
-
-    <script src="header.js"></script>
-    <script src="footer.js"></script>
-    <script src="products.js"></script>
-    <script src="admin.js"></script>
-
+<script src="admin.js"></script>
 </body>
 </html>
