@@ -1,66 +1,66 @@
 const PRODUCTS = [
   {
-    id: "steel-pipes-1",
-    name: "Steel Pipes",
-    category: "Steel Pipes",
-    price: "Contact for Price",
-    image: "steel pipe.jpg",
-    description: "Steel pipes for building and construction projects."
+    "id": "steel-pipes-1",
+    "name": "Steel Pipes",
+    "category": "Steel Pipes",
+    "price": "1000",
+    "image": "steel-pipes-1796970787311.jpg",
+    "description": "Steel pipes for building and construction projects."
   },
   {
-    id: "fencing-panels-1",
-    name: "Fencing Panels",
-    category: "Fencing Panels",
-    price: "Contact for Price",
-    image: "fancing panel.jpg",
-    description: "Fencing panels for different boundary and construction needs."
+    "id": "fencing-panels-1",
+    "name": "Fencing Panels",
+    "category": "Fencing Panels",
+    "price": "Contact for Price",
+    "image": "fancing panel.jpg",
+    "description": "Fencing panels for different boundary and construction needs."
   },
   {
-    id: "cement-boards-1",
-    name: "Cement Boards",
-    category: "Cement Boards",
-    price: "Contact for Price",
-    image: "Cement Board.jpg",
-    description: "Cement boards for building and construction applications."
+    "id": "cement-boards-1",
+    "name": "Cement Boards",
+    "category": "Cement Boards",
+    "price": "Contact for Price",
+    "image": "Cement Board.jpg",
+    "description": "Cement boards for building and construction applications."
   },
   {
-    id: "plywood-1",
-    name: "Plywood",
-    category: "Plywood",
-    price: "Contact for Price",
-    image: "Plywood.jpg",
-    description: "Plywood sheets for various construction and woodworking needs."
+    "id": "plywood-1",
+    "name": "Plywood",
+    "category": "Plywood",
+    "price": "Contact for Price",
+    "image": "Plywood.jpg",
+    "description": "Plywood sheets for various construction and woodworking needs."
   },
   {
-    id: "scaffolding-1",
-    name: "Scaffolding",
-    category: "Scaffolding",
-    price: "Contact for Price",
-    image: "scaffolding.jpg",
-    description: "Scaffolding materials for construction projects."
+    "id": "scaffolding-1",
+    "name": "Scaffolding",
+    "category": "Scaffolding",
+    "price": "Contact for Price",
+    "image": "scaffolding.jpg",
+    "description": "Scaffolding materials for construction projects."
   },
   {
-    id: "whitewood-1",
-    name: "Whitewood",
-    category: "Whitewood",
-    price: "Contact for Price",
-    image: "Plywood.jpg",
-    description: "Whitewood materials for building and woodworking."
+    "id": "whitewood-1",
+    "name": "Whitewood",
+    "category": "Whitewood",
+    "price": "Contact for Price",
+    "image": "Plywood.jpg",
+    "description": "Whitewood materials for building and woodworking."
   },
   {
-    id: "wood-pallets-1",
-    name: "Wood Pallets",
-    category: "Wood Pallets",
-    price: "Contact for Price",
-    image: "scaffolding.jpg",
-    description: "Wood pallets for storage and transportation needs."
+    "id": "wood-pallets-1",
+    "name": "Wood Pallets",
+    "category": "Wood Pallets",
+    "price": "Contact for Price",
+    "image": "scaffolding.jpg",
+    "description": "Wood pallets for storage and transportation needs."
   },
   {
-    id: "ceramic-tiles-1",
-    name: "Ceramic Tiles",
-    category: "Ceramic Tiles",
-    price: "Contact for Price",
-    image: "ceramic tiles.jpg",
-    description: "Ceramic tiles for building and finishing projects."
+    "id": "ceramic-tiles-1",
+    "name": "Ceramic Tiles",
+    "category": "Ceramic Tiles",
+    "price": "Contact for Price",
+    "image": "ceramic tiles.jpg",
+    "description": "Ceramic tiles for building and finishing projects."
   }
 ];
