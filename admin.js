@@ -1,328 +1,409 @@
 
-const STORAGE_KEY = "tehreemBuildingMaterialDraft";
+const OWNER = "naina0336";
+const REPO = "Tehreembuildingmaterial";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 
-// Load saved products or use the original products.js file.
-let products;
+let githubToken = "";
+let branch = "main";
+let products = [];
+let editingId = null;
+let selectedImageFile = null;
+let pendingImages = {};
 
-try {
-    const savedProducts = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "null"
+const $ = id => document.getElementById(id);
+
+function showMessage(id, message, isError = false) {
+  const element = $(id);
+  element.textContent = message;
+  element.style.color = isError ? "#b3261e" : "#17633e";
+}
+
+async function githubRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${githubToken}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || `GitHub error: ${response.status}`);
+  }
+
+  return data;
+}
+
+function decodeBase64(text) {
+  const binary = atob(text.replace(/\n/g, ""));
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function encodeBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  bytes.forEach(byte => binary += String.fromCharCode(byte));
+  return btoa(binary);
+}
+
+async function getFile(path) {
+  try {
+    return await githubRequest(
+      `${API}/contents/${path}?ref=${encodeURIComponent(branch)}`
+    );
+  } catch (error) {
+    if (error.message.includes("404")) return null;
+    throw error;
+  }
+}
+
+async function writeFile(path, content, message, isBase64 = false) {
+  const existing = await getFile(path);
+
+  const body = {
+    message,
+    content: isBase64 ? content : encodeBase64(content),
+    branch
+  };
+
+  if (existing && existing.sha) {
+    body.sha = existing.sha;
+  }
+
+  return githubRequest(`${API}/contents/${path}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+async function loadProducts() {
+  const file = await getFile("products.js");
+
+  if (!file) {
+    throw new Error("Could not find products.js in your repository.");
+  }
+
+  const source = decodeBase64(file.content);
+  const match = source.match(/const\s+PRODUCTS\s*=\s*([\s\S]*?)\s*;?\s*$/);
+
+  if (!match) {
+    throw new Error("Could not read the PRODUCTS list in products.js.");
+  }
+
+  const loaded = JSON.parse(match[1]);
+
+  if (!Array.isArray(loaded)) {
+    throw new Error("The products list is not valid.");
+  }
+
+  products = loaded;
+  renderProducts();
+}
+
+async function login(event) {
+  event.preventDefault();
+
+  const token = $("githubToken").value.trim();
+  if (!token) return;
+
+  $("loginButton").disabled = true;
+  showMessage("loginMessage", "Checking your token...");
+
+  githubToken = token;
+
+  try {
+    const repoInfo = await githubRequest(API);
+    branch = repoInfo.default_branch || "main";
+
+    await loadProducts();
+
+    $("githubToken").value = "";
+    $("loginPanel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+
+    showMessage("loginMessage", "");
+  } catch (error) {
+    githubToken = "";
+    showMessage("loginMessage", error.message, true);
+  } finally {
+    $("loginButton").disabled = false;
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function renderProducts() {
+  $("productCount").textContent = `Products: ${products.length}`;
+
+  const container = $("adminProducts");
+
+  if (!products.length) {
+    container.textContent = "No products added yet.";
+    return;
+  }
+
+  container.innerHTML = products.map(product => {
+    const imageName = encodeURIComponent(product.image || "");
+    const imageURL = `images/${imageName}`;
+
+    return `
+      <div class="product">
+        <img
+          src="${escapeHTML(imageURL)}"
+          alt="${escapeHTML(product.name)}"
+          onerror="this.style.visibility='hidden'"
+        >
+        <div class="product-info">
+          <h3>${escapeHTML(product.name)}</h3>
+          <p>${escapeHTML(product.category)}</p>
+          <p>${escapeHTML(product.price)}</p>
+        </div>
+        <div class="actions">
+          <button type="button" data-edit="${escapeHTML(product.id)}">
+            Edit
+          </button>
+          <button type="button" class="danger"
+            data-delete="${escapeHTML(product.id)}">
+            Delete
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function resetForm() {
+  $("productForm").reset();
+  $("productPrice").value = "Contact for Price";
+  $("formTitle").textContent = "Add New Product";
+  $("saveProductButton").textContent = "Add Product";
+  $("cancelEditButton").classList.add("hidden");
+  $("imagePreview").style.display = "none";
+  $("currentImage").textContent = "";
+
+  editingId = null;
+  selectedImageFile = null;
+}
+
+function editProduct(id) {
+  const product = products.find(item => item.id === id);
+  if (!product) return;
+
+  editingId = id;
+  selectedImageFile = null;
+
+  $("productName").value = product.name;
+  $("productCategory").value = product.category;
+  $("productPrice").value = product.price;
+  $("productDescription").value = product.description;
+
+  $("formTitle").textContent = "Edit Product";
+  $("saveProductButton").textContent = "Save Changes";
+  $("cancelEditButton").classList.remove("hidden");
+
+  $("currentImage").textContent =
+    `Current picture: ${product.image || "No picture"}`;
+
+  $("imagePreview").style.display = "none";
+  $("productImageFile").value = "";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function saveProduct(event) {
+  event.preventDefault();
+
+  const name = $("productName").value.trim();
+  const category = $("productCategory").value.trim();
+  const price = $("productPrice").value.trim();
+  const description = $("productDescription").value.trim();
+
+  if (!name || !category || !price || !description) {
+    showMessage("formMessage", "Please fill in all product details.", true);
+    return;
+  }
+
+  let product;
+
+  if (editingId) {
+    product = products.find(item => item.id === editingId);
+  } else {
+    product = {
+      id: `product-${Date.now()}`
+    };
+    products.push(product);
+  }
+
+  if (selectedImageFile) {
+    const extension = selectedImageFile.name.split(".").pop().toLowerCase();
+    const safeName = name.toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    product.image = `${safeName}-${Date.now()}.${extension}`;
+    pendingImages[product.id] = selectedImageFile;
+  }
+
+  product.name = name;
+  product.category = category;
+  product.price = price;
+  product.description = description;
+
+  renderProducts();
+  resetForm();
+
+  showMessage(
+    "formMessage",
+    "Product saved in this dashboard. Click Publish Website to publish it."
+  );
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const result = String(reader.result);
+      resolve(result.split(",")[1]);
+    };
+
+    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadPendingImages() {
+  for (const product of products) {
+    const file = pendingImages[product.id];
+    if (!file) continue;
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error(`${file.name} is too large. Please use an image under 5 MB.`);
+    }
+
+    const imageBase64 = await readFileAsBase64(file);
+
+    await writeFile(
+      `images/${product.image}`,
+      imageBase64,
+      `Upload product image: ${product.name}`,
+      true
     );
 
-    products = Array.isArray(savedProducts)
-        ? savedProducts
-        : PRODUCTS.map(product => ({ ...product }));
-} catch (error) {
-    products = PRODUCTS.map(product => ({ ...product }));
+    delete pendingImages[product.id];
+  }
 }
 
-let editingId = null;
+async function publishWebsite() {
+  if (!githubToken) {
+    showMessage("publishMessage", "Please log in again.", true);
+    return;
+  }
 
-// Get HTML elements.
-const form = document.getElementById("productForm");
-const nameInput = document.getElementById("productName");
-const categoryInput = document.getElementById("productCategory");
-const priceInput = document.getElementById("productPrice");
-const imageInput = document.getElementById("productImage");
-const descriptionInput = document.getElementById("productDescription");
+  const button = $("publishButton");
+  button.disabled = true;
+  showMessage("publishMessage", "Publishing your products and pictures...");
 
-const imagePreview = document.getElementById("imagePreview");
-const productsContainer = document.getElementById("adminProducts");
-const message = document.getElementById("adminMessage");
+  try {
+    await uploadPendingImages();
 
-const copyButton = document.getElementById("copyProductsJson");
+    const source =
+      "const PRODUCTS = " + JSON.stringify(products, null, 2) + ";\n";
 
-// Save products in the browser.
-function saveDraft() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    await writeFile(
+      "products.js",
+      source,
+      "Update website products"
+    );
+
+    showMessage(
+      "publishMessage",
+      "Published successfully! Your live website may take a few minutes to update."
+    );
+  } catch (error) {
+    showMessage("publishMessage", error.message, true);
+  } finally {
+    button.disabled = false;
+  }
 }
 
-// Show a message.
-function showMessage(text) {
-    message.textContent = text;
+function logout() {
+  githubToken = "";
+  products = [];
+  pendingImages = {};
+  editingId = null;
+  selectedImageFile = null;
+
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("githubToken").value = "";
+
+  resetForm();
+  showMessage("loginMessage", "You have logged out.");
 }
 
-// Update image preview.
-function updatePreview() {
-    const filename = imageInput.value.trim();
+$("loginForm").addEventListener("submit", login);
+$("productForm").addEventListener("submit", saveProduct);
+$("cancelEditButton").addEventListener("click", resetForm);
+$("publishButton").addEventListener("click", publishWebsite);
+$("logoutButton").addEventListener("click", logout);
 
-    imagePreview.src = filename
-        ? "images/" + filename
-        : "";
+$("productImageFile").addEventListener("change", event => {
+  const file = event.target.files[0];
+  selectedImageFile = file || null;
 
-    imagePreview.onerror = function () {
-        imagePreview.removeAttribute("src");
-    };
-}
+  if (!file) {
+    $("imagePreview").style.display = "none";
+    return;
+  }
 
-imageInput.addEventListener("input", updatePreview);
+  if (!file.type.startsWith("image/")) {
+    selectedImageFile = null;
+    event.target.value = "";
+    showMessage("formMessage", "Please select an image file.", true);
+    return;
+  }
 
-// Display all products.
-function renderProducts() {
-    productsContainer.innerHTML = "";
-
-    document.getElementById("productCount").textContent =
-        products.length + " products";
-
-    products.forEach(product => {
-        const card = document.createElement("div");
-        card.className = "admin-product";
-
-        const image = document.createElement("img");
-        image.src = "images/" + product.image;
-        image.alt = product.name;
-
-        image.onerror = function () {
-            this.alt = "Image not found: " + product.image;
-        };
-
-        const title = document.createElement("h3");
-        title.textContent = product.name;
-
-        const category = document.createElement("p");
-        category.textContent = "Category: " + product.category;
-
-        const price = document.createElement("p");
-        price.textContent = "Price: " + product.price;
-
-        const description = document.createElement("p");
-        description.textContent = product.description;
-
-        const actions = document.createElement("div");
-        actions.className = "product-actions";
-
-        const editButton = document.createElement("button");
-        editButton.className = "edit-button";
-        editButton.textContent = "Edit";
-
-        editButton.addEventListener("click", function () {
-            editProduct(product.id);
-        });
-
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "delete-button";
-        deleteButton.textContent = "Delete";
-
-        deleteButton.addEventListener("click", function () {
-            deleteProduct(product.id);
-        });
-
-        actions.append(editButton, deleteButton);
-
-        card.append(
-            image,
-            title,
-            category,
-            price,
-            description,
-            actions
-        );
-
-        productsContainer.appendChild(card);
-    });
-}
-
-// Clear the product form.
-function resetForm() {
-    form.reset();
-    editingId = null;
-
-    document.getElementById("formTitle").textContent =
-        "Add New Product";
-
-    document.getElementById("cancelEdit").hidden = true;
-
-    imagePreview.removeAttribute("src");
-}
-
-// Add or update a product.
-form.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const name = nameInput.value.trim();
-    const category = categoryInput.value.trim();
-    const price = priceInput.value.trim();
-    const image = imageInput.value.trim();
-    const description = descriptionInput.value.trim();
-
-    if (!name || !category || !price || !image || !description) {
-        showMessage("Please fill in every field.");
-        return;
-    }
-
-    if (editingId) {
-        const product = products.find(
-            item => item.id === editingId
-        );
-
-        if (product) {
-            product.name = name;
-            product.category = category;
-            product.price = price;
-            product.image = image;
-            product.description = description;
-        }
-
-        showMessage("Product updated in your local draft.");
-
-    } else {
-        const id = name.toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-|-$/g, "") + "-" + Date.now();
-
-        products.push({
-            id,
-            name,
-            category,
-            price,
-            image,
-            description
-        });
-
-        showMessage("Product added to your local draft.");
-    }
-
-    saveDraft();
-    renderProducts();
-    resetForm();
+  $("imagePreview").src = URL.createObjectURL(file);
+  $("imagePreview").style.display = "block";
 });
 
-// Edit a product.
-function editProduct(id) {
+$("adminProducts").addEventListener("click", event => {
+  const editButton = event.target.closest("[data-edit]");
+  const deleteButton = event.target.closest("[data-delete]");
+
+  if (editButton) {
+    editProduct(editButton.dataset.edit);
+  }
+
+  if (deleteButton) {
+    const id = deleteButton.dataset.delete;
     const product = products.find(item => item.id === id);
 
     if (!product) return;
 
-    editingId = id;
-
-    nameInput.value = product.name;
-    categoryInput.value = product.category;
-    priceInput.value = product.price;
-    imageInput.value = product.image;
-    descriptionInput.value = product.description;
-
-    document.getElementById("formTitle").textContent =
-        "Edit Product";
-
-    document.getElementById("cancelEdit").hidden = false;
-
-    updatePreview();
-
-    showMessage("Editing " + product.name);
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
-
-// Delete a product.
-function deleteProduct(id) {
-    const product = products.find(item => item.id === id);
-
-    if (!product) return;
-
-    if (!confirm(
-        "Delete " + product.name + " from your local draft?"
-    )) {
-        return;
+    if (confirm(`Delete ${product.name}?`)) {
+      products = products.filter(item => item.id !== id);
+      delete pendingImages[id];
+      renderProducts();
+      showMessage(
+        "formMessage",
+        "Product removed from this dashboard. Publish to apply the change to your website."
+      );
     }
-
-    products = products.filter(item => item.id !== id);
-
-    if (editingId === id) {
-        resetForm();
-    }
-
-    saveDraft();
-    renderProducts();
-
-    showMessage("Product deleted from your local draft.");
-}
-
-// Cancel editing.
-document.getElementById("cancelEdit")
-    .addEventListener("click", resetForm);
-
-// Download products.js.
-document.getElementById("downloadProducts")
-    .addEventListener("click", function () {
-
-        const fileContent =
-            "const PRODUCTS = " +
-            JSON.stringify(products, null, 2) +
-            ";\n";
-
-        const blob = new Blob([fileContent], {
-            type: "text/javascript"
-        });
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "products.js";
-        link.click();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        document.getElementById("publishMessage").textContent =
-            "Your products.js file is ready to upload to GitHub.";
-    });
-
-// Copy product information for GitHub Actions.
-if (copyButton) {
-    copyButton.addEventListener("click", async function () {
-        const productsJson = JSON.stringify(products, null, 2);
-
-        const publishMessage =
-            document.getElementById("publishMessage");
-
-        try {
-            await navigator.clipboard.writeText(productsJson);
-
-            publishMessage.textContent =
-                "Products JSON copied! Paste it into GitHub Actions.";
-
-        } catch (error) {
-            const textArea = document.createElement("textarea");
-
-            textArea.value = productsJson;
-
-            document.body.appendChild(textArea);
-            textArea.select();
-
-            const copied = document.execCommand("copy");
-
-            textArea.remove();
-
-            publishMessage.textContent = copied
-                ? "Products JSON copied! Paste it into GitHub Actions."
-                : "Copy failed. Please try again.";
-        }
-    });
-}
-
-// Reset local draft.
-document.getElementById("resetProducts")
-    .addEventListener("click", function () {
-
-        if (!confirm(
-            "Discard your local draft and reload products from products.js?"
-        )) {
-            return;
-        }
-
-        localStorage.removeItem(STORAGE_KEY);
-
-        products = PRODUCTS.map(product => ({ ...product }));
-
-        resetForm();
-        renderProducts();
-
-        document.getElementById("publishMessage").textContent =
-            "Your local draft has been reset.";
-    });
-
-// Display products when the page opens.
-renderProducts();
+  }
+});
