@@ -3,7 +3,7 @@ const PRODUCTS = [
     "id": "steel-pipes-1",
     "name": "Steel Pipes",
     "category": "Steel Pipes",
-    "price": "1000",
+    "price": "2000",
     "image": "steel-pipes-1796970787311.jpg",
     "description": "Steel pipes for building and construction projects."
   },
