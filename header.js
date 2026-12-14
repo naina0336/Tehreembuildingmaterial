@@ -1,15 +1,20 @@
+
 document.addEventListener("DOMContentLoaded", function () {
   const header = document.getElementById("header");
 
   if (!header) return;
 
+  // Add website header
   header.innerHTML = `
     <header class="site-header">
       <div class="header-container">
 
         <a href="index.html" class="logo">
-         <img src="Logo.png" alt="Tehreem Building Material Logo">
-          <span>TEHREEM <small>BUILDING MATERIAL</small></span>
+          <img src="Logo.png" alt="Tehreem Building Material Logo">
+          <span>
+            TEHREEM
+            <small>BUILDING MATERIAL</small>
+          </span>
         </a>
 
         <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
